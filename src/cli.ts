@@ -107,6 +107,18 @@ export class CommandLineInterface {
     options: Array<string>;
     input: Array<string>;
   } {
+    // cd takes a single path, so spaces and equal signs belong to the name.
+    const cd = command.trim().match(/^cd\s+(.+)$/);
+    if (cd) {
+      return {
+        base: "cd",
+        args: {},
+        options: [],
+        flags: [],
+        input: [cd[1].replace(/^(["'])(.*)\1$/, "$2")],
+      };
+    }
+
     const args = command.match(/(".*?"|'.*?'|[^"\s]+)+(?=\s*|\s*$)/g) || [""];
     // const args = command.split(" ");
     let _base = args[0];
