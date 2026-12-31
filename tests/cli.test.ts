@@ -77,6 +77,25 @@ describe("Text formatting", () => {
 describe("Deconstuct commands", () => {
   const cli = new MockCommandLineInterface();
 
+  it.each([
+    ["cd My Project", "My Project"],
+    ['cd "My Project"', "My Project"],
+    ["cd 'My Project'", "My Project"],
+    ["  cd   My  Project  ", "My  Project"],
+    ["cd O'Brien Files", "O'Brien Files"],
+    ["cd key=a b", "key=a b"],
+    ['cd "C:\\Work Area\\My Project"', "C:\\Work Area\\My Project"],
+  ])("Should treat the path in '%s' as one input", (command, directory) => {
+    const { base, input } = cli._getCommandParams(command);
+
+    expect(base).toBe("cd");
+    expect(input).toEqual([directory]);
+  });
+
+  it("Should keep cd without a path as a request for the current directory", () => {
+    expect(cli._getCommandParams("cd   ").input).toEqual([]);
+  });
+
   it("Should deconstuct 'appdistribution:distribute bin_file --app app_id'", () => {
     const command = `appdistribution:distribute bin_file --app app_id`;
     const { base, args, input } = cli._getCommandParams(command);
